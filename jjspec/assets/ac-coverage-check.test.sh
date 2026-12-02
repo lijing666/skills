@@ -352,6 +352,36 @@ echo staged >> src/extra.py && git add src/extra.py
 expect "--worktree 已暂存变更纳入检查" 1 "缺任务卡覆盖" HEAD --worktree
 git reset -q HEAD -- src/extra.py && git checkout -q -- src/extra.py
 
+# 场景23：条目在路径后附加全角说明（紧贴无空格，旧版静默绕过格式检查 → 误报"文件不存在"）→ 拦且报"路径以外"
+cat > changes/R1/tasks/TASK-001.md <<'EOF'
+---
+id: TASK-001
+title: 支付 s23
+risk: low
+spec: changes/R1/spec.md
+spec_ac: [AC-01]
+status: in_progress
+---
+
+## 边界
+- src/payment.py
+
+## 测试文件清单
+- tests/test_payment.py（看护AC-01）
+EOF
+echo v23 >> src/payment.py && git add -A && git commit -qm "s23 全角说明"
+expect "条目含全角说明拦截" 1 "路径以外" HEAD~1
+
+# 场景24：条目在路径后附加半角括号（同属紧贴无空格）→ 拦
+perl -pi -e 's/^- tests\/test_payment\.py（看护AC-01）$/- tests\/test_payment.py(AC-01)/' changes/R1/tasks/TASK-001.md
+echo v24 >> src/payment.py && git add -A && git commit -qm "s24 半角说明"
+expect "条目含半角括号拦截" 1 "路径以外" HEAD~1
+
+# 场景25：::用例名 合法后缀 → 不误伤（路径部分照常校验）
+perl -pi -e 's/^- tests\/test_payment\.py\(AC-01\)$/- tests\/test_payment.py::TestPay::test_ok/' changes/R1/tasks/TASK-001.md
+echo v25 >> src/payment.py && git add -A && git commit -qm "s25 用例名后缀"
+expect "::用例名 后缀不误伤" 0 "测试对应性检查通过" HEAD~1
+
 if [ "${FAILED}" -eq 0 ]; then
   echo "ALL PASS"
 else

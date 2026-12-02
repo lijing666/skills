@@ -17,6 +17,8 @@
 #         中文「已解决」等旧式写法不触发）
 #   5. 规范包同名唯一：ui-specs/ 按基础段（剥 -vN 后缀）分组，组内目录 >1 且未置「归档」者也 >1 即失败
 #      —— 整体改版 -vN 版本包与旧包并存属生命周期合法形态（旧包 README 状态=归档）；无状态行按未归档计（fail-closed）
+#   6. 上游未定稿预产（仅活跃区）：同级存在 spec.md / hld.md / tasks/*.md 而 prd.md status ≠ 已定稿即失败
+#      —— 定稿门的机械执法：PRD 定稿只能由用户指令触发，定稿前产出下游工件属预产工件；无 prd.md 的免 PRD 修复天然跳过
 # 用法：doc-chain-check.sh <项目根> [--diff <基准>]
 #   --diff <基准>：仅校验基准以来 diff 涉及的需求目录（CI 批量模式）；无开关全量校验
 # 存量违例处置：项目接入体检时对账清理，清零前本门禁保持拦截（fail-closed）
@@ -152,6 +154,17 @@ for req_dir in changes/*/; do
     res_row="$(sed -n '/^## *附D/,/^## /p' "$prd" | grep 'RESOLVED' | grep -v '落点 *=' || true)"
     [ -n "$res_row" ] && fail "裁决断链: ${prd#changes/} 附D 存在无落点的 RESOLVED 行（宪法第八节：无落点不得标 RESOLVED，落点 = REQ/O/非目标/A/C）: $(echo "$res_row" | head -1 | cut -c1-80)"
   fi
+
+  # 6. 上游未定稿预产：同级已有 spec/hld/tasks 而正主 prd.md 未定稿（定稿门执法；无 prd.md 的免 PRD 修复跳过）
+  downstream=""
+  [ -f "$spec" ] && downstream="spec.md"
+  [ -f "$hld" ] && downstream="${downstream:+$downstream }hld.md"
+  if [ -d "${req_dir}tasks" ] && [ -n "$(find "${req_dir}tasks" -maxdepth 1 -name '*.md' -type f 2>/dev/null | head -1)" ]; then
+    downstream="${downstream:+$downstream }tasks/"
+  fi
+  if [ -n "$downstream" ] && [ -f "$prd" ] && [ "$prd_status" != "已定稿" ]; then
+    fail "上游未定稿: ${req_dir#changes/} 存在下游工件（${downstream}）但正主 prd.md status=${prd_status:-（无）}（定稿只能由用户指令触发；定稿前产出属预产工件，停回定稿门）"
+  fi
 done
 
 if [ "$FAIL" -eq 1 ]; then
@@ -159,5 +172,5 @@ if [ "$FAIL" -eq 1 ]; then
   echo "DOC-CHAIN FAIL"
   exit 1
 fi
-echo "DOC-CHAIN PASS（嵌套/副本/悬空批准/状态自洽/四查/裁决落点/规范包同名唯一 全绿）"
+echo "DOC-CHAIN PASS（嵌套/副本/悬空批准/状态自洽/四查/裁决落点/上游定稿/规范包同名唯一 全绿）"
 exit 0
