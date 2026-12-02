@@ -4,12 +4,12 @@ type MasterDetailProps = {
   aside: ReactNode;
   children: ReactNode;
   className?: string;
-  /** 门牌放容器内部顶部（判据正源: composition-layer.md 主从布局段——外层不得再包 SectionCard 或带题卡） */
+  /** 门牌放容器内部顶部（判据正源: composition-layer.md 主从布局段——外层不得再包 JuiSectionCard 或带题卡） */
   title?: string;
   description?: string;
 };
 
-export default function MasterDetail({ aside, children, className, title, description }: MasterDetailProps) {
+export default function JuiMasterDetail({ aside, children, className, title, description }: MasterDetailProps) {
   const classes = ["jjui-master", className].filter(Boolean).join(" ");
 
   return (

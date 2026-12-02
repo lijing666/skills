@@ -1,8 +1,8 @@
 <template>
   <div>
     <section data-jjui-region="p-02.filter">
-      <SectionCard>
-        <Toolbar>
+      <JuiSectionCard>
+        <JuiToolbar>
           <!-- 查询卡：el-form inline 承载——label 横排左对齐、placeholder 不替代 label、控件宽度走 token
                （判据正源: composition-layer.md 表格段查询卡布局） -->
           <template #filters>
@@ -22,12 +22,12 @@
             <el-button type="primary" data-jjui-action="p-02.filter-apply" @click="applyQuery">查询</el-button>
             <el-button data-jjui-action="p-02.filter-reset" @click="resetQuery">重置</el-button>
           </template>
-        </Toolbar>
-      </SectionCard>
+        </JuiToolbar>
+      </JuiSectionCard>
     </section>
 
     <section data-jjui-region="p-02.table" class="section">
-      <SectionCard>
+      <JuiSectionCard>
         <div class="jjui-table-header">
           <el-space :size="12">
             <el-button type="primary" data-jjui-action="p-02.create" @click="emit('create')">新建客户</el-button>
@@ -58,7 +58,7 @@
             <el-table-column v-if="visibleCols.includes('name')" prop="name" label="客户名称" min-width="160" />
             <el-table-column v-if="visibleCols.includes('status')" label="状态" width="100">
               <template #default="{ row }">
-                <StatusTag
+                <JuiStatusTag
                   :label="statusLabel(row.status)"
                   :tone="row.status === 'active' ? 'success' : 'danger'"
                 />
@@ -87,7 +87,7 @@
             next-text="下一页"
           />
         </div>
-      </SectionCard>
+      </JuiSectionCard>
     </section>
   </div>
 </template>
@@ -95,7 +95,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { Refresh, Search, Setting } from "@element-plus/icons-vue";
-import { SectionCard, StatusTag, Toolbar } from "../../../components/admin";
+import { JuiSectionCard, JuiStatusTag, JuiToolbar } from "../../../components/jui";
 import type { Customer } from "../../../services/customer-service";
 
 // 表格区 Feature：查询卡 + 表格卡头两翼 + 业务表格 + 分页（判据正源: references/page-splitting.md——
@@ -108,7 +108,7 @@ const emit = defineEmits<{
   (e: "refresh"): void;
 }>();
 
-// StatusTag label 须为字面量状态词或纯函数调用（判据: composition-layer.md 状态段——拼接表达式会绕过标点检查）
+// JuiStatusTag label 须为字面量状态词或纯函数调用（判据: composition-layer.md 状态段——拼接表达式会绕过标点检查）
 const statusLabel = (status?: string) => (status === "active" ? "启用" : "停用");
 const ALL_COLUMNS = [
   { key: "name", title: "客户名称" },

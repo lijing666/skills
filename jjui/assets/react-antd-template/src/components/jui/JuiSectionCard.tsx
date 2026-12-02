@@ -9,7 +9,7 @@ type SectionCardProps = Omit<CardProps, "children" | "title"> & {
   children: ReactNode;
 };
 
-export default function SectionCard({ title, description, extra, children, className, ...cardProps }: SectionCardProps) {
+export default function JuiSectionCard({ title, description, extra, children, className, ...cardProps }: SectionCardProps) {
   const classes = ["jjui-section", className].filter(Boolean).join(" ");
 
   return (

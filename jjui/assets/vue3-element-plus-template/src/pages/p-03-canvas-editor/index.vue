@@ -11,7 +11,7 @@ import {
 } from "@vue-flow/core";
 import "@vue-flow/core/dist/style.css";
 import { ElMessage } from "element-plus";
-import { PageHeader, StatusTag } from "../../components/admin";
+import { JuiPageHeader, JuiStatusTag } from "../../components/jui";
 import EntityEditModal from "./features/entity-edit-modal.vue";
 import StatusDialogs from "./features/status-dialogs.vue";
 
@@ -101,7 +101,7 @@ const submitEdit = (values: { label: string; description: string }) => {
   ElMessage.success(`已保存实体「${values.label}」（mock 数据）`);
   editOpen.value = false;
 };
-// StatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
+// JuiStatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
 const statusLabel = computed(() => (published.value ? "已发布" : "草稿"));
 // 状态栏钉住目标：壳层内容滚动容器（判据: composition-layer.md 编辑器型页面段底部状态栏）
 const scrollEl = ref<HTMLElement | null>(null);
@@ -117,7 +117,7 @@ const publishCanvas = () => {
 
 <template>
   <main data-jjui-page="p-03">
-    <PageHeader
+    <JuiPageHeader
       title="实体画布"
       description="以画布维护实体与关系，选中节点或边后在伴随面板编辑并查看校验。"
     />
@@ -179,7 +179,7 @@ const publishCanvas = () => {
       <el-affix :offset-bottom="0" :target="scrollEl">
         <footer class="jjui-editor-statusbar" data-jjui-region="p-03.statusbar">
           <el-space :size="12">
-            <StatusTag :label="statusLabel" :tone="published ? 'success' : 'info'" />
+            <JuiStatusTag :label="statusLabel" :tone="published ? 'success' : 'info'" />
             <span class="jjui-pagination__meta">基线 v1.4 · {{ ISSUES.length }} 项待处理校验</span>
           </el-space>
           <el-space :size="8">

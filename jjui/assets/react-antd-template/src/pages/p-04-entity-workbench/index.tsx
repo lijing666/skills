@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Affix, Button, Space, message } from "antd";
-import { PageHeader, StatusTag } from "../../components/admin";
+import { JuiPageHeader, JuiStatusTag } from "../../components/jui";
 import OutlineTree from "./features/outline-tree";
 import EntityEditor from "./features/entity-editor";
 import InsightPanel from "./features/insight-panel";
@@ -54,7 +54,7 @@ export default function EntityWorkbench() {
     setOutline(outline.map((item) => (item.key === selectedKey ? { ...item, ...values } : item)));
     message.success(`已保存「${values.title}」（mock 数据）`);
   };
-  // StatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
+  // JuiStatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
   const statusLabel = published ? "已发布" : "草稿";
   // 状态栏钉住目标：壳层内容滚动容器（判据: composition-layer.md 编辑器型页面段底部状态栏）
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
@@ -64,7 +64,7 @@ export default function EntityWorkbench() {
 
   return (
     <main data-jjui-page="p-04">
-      <PageHeader
+      <JuiPageHeader
         title="实体工作台"
         description="在结构化工作台中维护对象与规则，选中大纲项后编辑并查看校验。"
       />
@@ -84,7 +84,7 @@ export default function EntityWorkbench() {
         <Affix offsetBottom={0} target={() => scrollEl ?? undefined}>
           <footer className="jjui-editor-statusbar" data-jjui-region="p-04.statusbar">
             <Space size={12}>
-              <StatusTag label={statusLabel} tone={published ? "success" : "info"} />
+              <JuiStatusTag label={statusLabel} tone={published ? "success" : "info"} />
               <span className="jjui-pagination__meta">基线 v2.0 · {ISSUES.length} 项待处理校验</span>
             </Space>
             <Space size={8}>

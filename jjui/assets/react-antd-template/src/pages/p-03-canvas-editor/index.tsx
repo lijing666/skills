@@ -15,7 +15,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Affix, Button, Descriptions, Space, message } from "antd";
-import { PageHeader, StatusTag } from "../../components/admin";
+import { JuiPageHeader, JuiStatusTag } from "../../components/jui";
 import EntityEditModal from "./features/entity-edit-modal";
 import StatusDialogs from "./features/status-dialogs";
 
@@ -146,7 +146,7 @@ export default function CanvasEditor() {
     message.success(`已保存实体「${values.label}」（mock 数据）`);
     setEditOpen(false);
   };
-  // StatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
+  // JuiStatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
   const statusLabel = published ? "已发布" : "草稿";
   // 状态栏钉住目标：壳层内容滚动容器（判据: composition-layer.md 编辑器型页面段底部状态栏）
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
@@ -156,7 +156,7 @@ export default function CanvasEditor() {
 
   return (
     <main data-jjui-page="p-03">
-      <PageHeader
+      <JuiPageHeader
         title="实体画布"
         description="以画布维护实体与关系，选中节点或边后在伴随面板编辑并查看校验。"
       />
@@ -208,7 +208,7 @@ export default function CanvasEditor() {
         <Affix offsetBottom={0} target={() => scrollEl ?? undefined}>
           <footer className="jjui-editor-statusbar" data-jjui-region="p-03.statusbar">
             <Space size={12}>
-              <StatusTag label={statusLabel} tone={published ? "success" : "info"} />
+              <JuiStatusTag label={statusLabel} tone={published ? "success" : "info"} />
               <span className="jjui-pagination__meta">基线 v1.4 · {ISSUES.length} 项待处理校验</span>
             </Space>
             <Space size={8}>

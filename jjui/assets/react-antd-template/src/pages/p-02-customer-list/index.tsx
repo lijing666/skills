@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { message } from "antd";
-import { PageHeader } from "../../components/admin";
+import { JuiPageHeader } from "../../components/jui";
 import CustomerTable from "./features/customer-table";
 import CustomerFormModal from "./features/customer-form-modal";
 import CustomerDetailDrawer from "./features/customer-detail-drawer";
@@ -59,7 +59,7 @@ export default function CustomerList() {
 
   return (
     <main data-jjui-page="p-02">
-      <PageHeader
+      <JuiPageHeader
         title="客户列表"
         description="按条件检索客户，并维护客户基础信息。"
       />

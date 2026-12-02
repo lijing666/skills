@@ -10,7 +10,7 @@ type MetricCardProps = {
   loading?: boolean;
 };
 
-export default function MetricCard({ label, value, hint, tone = "default", loading = false }: MetricCardProps) {
+export default function JuiMetricCard({ label, value, hint, tone = "default", loading = false }: MetricCardProps) {
   return (
     <Card className={`jjui-metric jjui-metric--${tone}`} loading={loading}>
       <Statistic title={label} value={value} />

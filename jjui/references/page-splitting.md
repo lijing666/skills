@@ -9,7 +9,7 @@
 | Page | `src/pages/<page_id>/index.<ext>` | 入口装配：路由参数、布局壳、Feature 组合、页级 loading/empty/error、共享状态编排 | 内联 Drawer/Modal/Tab pane 实现体 |
 | Feature | `src/pages/<page_id>/features/` | 封闭交互单元：Tab 分区、抽屉/弹框表单、表格区、画布与 IDE 的大纲树/编辑器/伴随面板 | 跨页复用（跨页复用属组合组件层或 Shared） |
 | Service | `src/services/<entity>-service.ts` | 实体数据契约：接口定义 + mock 实现 | 真实网络请求 |
-| Shared | `src/components/admin/` 七组件 | 组合层白名单组件（判据见 `composition-layer.md`） | 绕过白名单另造组件 |
+| Shared | `src/components/jui/` 七组件 | 组合层白名单组件（判据见 `composition-layer.md`） | 绕过白名单另造组件 |
 
 Entity（实体类型）不是独立层：类型定义住 Service 文件内，随契约一起导出。
 

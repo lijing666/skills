@@ -7,7 +7,7 @@ type EmptyStateProps = {
   action?: ReactNode;
 };
 
-export default function EmptyState({ title, description, action }: EmptyStateProps) {
+export default function JuiEmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <Empty
       className="jjui-empty"

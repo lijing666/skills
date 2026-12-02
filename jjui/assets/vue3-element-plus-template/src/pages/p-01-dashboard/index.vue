@@ -1,18 +1,18 @@
 <template>
   <main data-jjui-page="p-01">
-    <PageHeader title="总览" description="客户经营核心指标与近期动态。最近客户按创建时间倒序展示样例。" />
+    <JuiPageHeader title="总览" description="客户经营核心指标与近期动态。最近客户按创建时间倒序展示样例。" />
 
     <section data-jjui-region="p-01.metrics">
       <el-row :gutter="16">
         <el-col :span="8">
-          <MetricCard
+          <JuiMetricCard
             label="客户总数"
             :value="customerMetrics[0].value"
             hint="当前启用与停用客户合计"
           />
         </el-col>
         <el-col :span="8">
-          <MetricCard
+          <JuiMetricCard
             label="启用客户"
             :value="customerMetrics[1].value"
             tone="success"
@@ -20,7 +20,7 @@
           />
         </el-col>
         <el-col :span="8">
-          <MetricCard
+          <JuiMetricCard
             label="停用客户"
             :value="customerMetrics[2].value"
             tone="danger"
@@ -31,7 +31,7 @@
     </section>
 
     <section data-jjui-region="p-01.recent" class="section">
-      <SectionCard>
+      <JuiSectionCard>
         <div data-jjui-data="p-01.customer-rows">
           <el-table :data="recentCustomers" row-key="id">
             <el-table-column prop="name" label="客户名称" />
@@ -39,14 +39,14 @@
             <el-table-column prop="owner" label="负责人" />
           </el-table>
         </div>
-      </SectionCard>
+      </JuiSectionCard>
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { MetricCard, PageHeader, SectionCard } from "../../components/admin";
+import { JuiMetricCard, JuiPageHeader, JuiSectionCard } from "../../components/jui";
 import { listCustomers, type Customer } from "../../services/customer-service";
 
 // 页级数据装配走 Service（判据正源: references/page-splitting.md——页面只消费 async 接口）

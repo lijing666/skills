@@ -15,6 +15,6 @@ const toneMap: Record<StatusTone, string> = {
   neutral: "default"
 };
 
-export default function StatusTag({ label, tone = "neutral" }: StatusTagProps) {
+export default function JuiStatusTag({ label, tone = "neutral" }: StatusTagProps) {
   return <Tag color={toneMap[tone]}>{label}</Tag>;
 }

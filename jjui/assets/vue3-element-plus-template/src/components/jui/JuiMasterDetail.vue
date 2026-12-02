@@ -16,6 +16,6 @@
 </template>
 
 <script setup lang="ts">
-// 门牌放容器内部顶部（判据正源: composition-layer.md 主从布局段——外层不得再包 SectionCard 或带题卡）
+// 门牌放容器内部顶部（判据正源: composition-layer.md 主从布局段——外层不得再包 JuiSectionCard 或带题卡）
 defineProps<{ title?: string; description?: string }>();
 </script>

@@ -83,7 +83,7 @@
 
 > 判据正源：`composition-layer.md` 区块组织段；本节只写 antd 语法。
 
-- 多区块互斥切换用 `Tabs items={[...]}`；Tab 标签 2~6 字名词并登记 page-plan `structural_texts`；pane 内部按区块内容走既有判据（Form/Table/SectionCard 规则照常生效），禁止把整页卡片原样搬进 pane 缝合了事。
+- 多区块互斥切换用 `Tabs items={[...]}`；Tab 标签 2~6 字名词并登记 page-plan `structural_texts`；pane 内部按区块内容走既有判据（Form/Table/JuiSectionCard 规则照常生效），禁止把整页卡片原样搬进 pane 缝合了事。
 - 长页同屏对照用 `Anchor items={[...]}`：锚点目标元素同时携带 `id` 与 `data-jjui-region` 同值（region 锚点登记对账复用）；内容区为独立滚动容器时，`Anchor` 用 `getContainer={() => 滚动容器引用}` 指向内容区，不用 window 滚动。
 
 ## Steps 用法

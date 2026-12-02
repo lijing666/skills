@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
-import { PageHeader, StatusTag } from "../../components/admin";
+import { JuiPageHeader, JuiStatusTag } from "../../components/jui";
 import OutlineTree from "./features/outline-tree.vue";
 import EntityEditor from "./features/entity-editor.vue";
 import InsightPanel from "./features/insight-panel.vue";
@@ -60,7 +60,7 @@ const submitEdit = (values: { title: string; description: string }) => {
   );
   ElMessage.success(`已保存「${values.title}」（mock 数据）`);
 };
-// StatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
+// JuiStatusTag label 须为字面量状态词或纯变量（判据: composition-layer.md 状态段）
 const statusLabel = computed(() => (published.value ? "已发布" : "草稿"));
 // 状态栏钉住目标：壳层内容滚动容器（判据: composition-layer.md 编辑器型页面段底部状态栏）
 const scrollEl = ref<HTMLElement | null>(null);
@@ -76,7 +76,7 @@ const publish = () => {
 
 <template>
   <main data-jjui-page="p-04">
-    <PageHeader
+    <JuiPageHeader
       title="实体工作台"
       description="在结构化工作台中维护对象与规则，选中大纲项后编辑并查看校验。"
     />
@@ -91,7 +91,7 @@ const publish = () => {
       <el-affix :offset-bottom="0" :target="scrollEl">
         <footer class="jjui-editor-statusbar" data-jjui-region="p-04.statusbar">
           <el-space :size="12">
-            <StatusTag :label="statusLabel" :tone="published ? 'success' : 'info'" />
+            <JuiStatusTag :label="statusLabel" :tone="published ? 'success' : 'info'" />
             <span class="jjui-pagination__meta">基线 v2.0 · {{ ISSUES.length }} 项待处理校验</span>
           </el-space>
           <el-space :size="8">

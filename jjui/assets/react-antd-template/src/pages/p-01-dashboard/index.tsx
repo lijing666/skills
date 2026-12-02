@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Col, List, Row } from "antd";
-import { MetricCard, PageHeader, SectionCard } from "../../components/admin";
+import { JuiMetricCard, JuiPageHeader, JuiSectionCard } from "../../components/jui";
 import { listCustomers, type Customer } from "../../services/customer-service";
 
 export default function Dashboard() {
@@ -36,20 +36,20 @@ export default function Dashboard() {
 
   return (
     <main data-jjui-page="p-01">
-      <PageHeader title="总览" description="客户经营核心指标与近期动态。最近客户按创建时间倒序展示样例。" />
+      <JuiPageHeader title="总览" description="客户经营核心指标与近期动态。最近客户按创建时间倒序展示样例。" />
 
       <section data-jjui-region="p-01.metrics">
         <Row gutter={[16, 16]}>
           {metrics.map((metric) => (
             <Col span={8} key={metric.label}>
-              <MetricCard label={metric.label} value={metric.value} tone={metric.tone} hint={metric.hint} />
+              <JuiMetricCard label={metric.label} value={metric.value} tone={metric.tone} hint={metric.hint} />
             </Col>
           ))}
         </Row>
       </section>
 
       <section data-jjui-region="p-01.recent" style={{ marginTop: "var(--space-6)" }}>
-        <SectionCard>
+        <JuiSectionCard>
           {loading ? (
             <p className="jjui-section__description">加载中…</p>
           ) : (
@@ -64,7 +64,7 @@ export default function Dashboard() {
               />
             </div>
           )}
-        </SectionCard>
+        </JuiSectionCard>
       </section>
     </main>
   );

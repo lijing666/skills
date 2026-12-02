@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, Dropdown, Form, Input, Pagination, Select, Space, Table } from "antd";
 import { PlusOutlined, ReloadOutlined, SearchOutlined, SettingOutlined } from "@ant-design/icons";
-import { SectionCard, StatusTag, Toolbar } from "../../../components/admin";
+import { JuiSectionCard, JuiStatusTag, JuiToolbar } from "../../../components/jui";
 import type { Customer } from "../../../services/customer-service";
 
 // 表格区 Feature：查询卡 + 表格卡头两翼 + 业务表格 + 分页（判据正源: references/page-splitting.md——
@@ -57,7 +57,7 @@ export default function CustomerTable({ rows, loading, onCreate, onEdit, onDetai
       render: c.key === "status"
         ? (status: string) => {
             const label = status === "active" ? "启用" : "停用";
-            return <StatusTag label={label} tone={status === "active" ? "success" : "danger"} />;
+            return <JuiStatusTag label={label} tone={status === "active" ? "success" : "danger"} />;
           }
         : undefined
     })),
@@ -77,8 +77,8 @@ export default function CustomerTable({ rows, loading, onCreate, onEdit, onDetai
   return (
     <>
       <section data-jjui-region="p-02.filter">
-        <SectionCard>
-          <Toolbar
+        <JuiSectionCard>
+          <JuiToolbar
             filters={
               // 查询卡：Form inline 承载——label 横排左对齐、placeholder 不替代 label、控件宽度走 token
               // （判据正源: composition-layer.md 表格段查询卡布局）
@@ -115,11 +115,11 @@ export default function CustomerTable({ rows, loading, onCreate, onEdit, onDetai
               </>
             }
           />
-        </SectionCard>
+        </JuiSectionCard>
       </section>
 
       <section data-jjui-region="p-02.table" style={{ marginTop: "var(--space-4)" }}>
-        <SectionCard>
+        <JuiSectionCard>
           <div className="jjui-table-header">
             <Space size={12}>
               <Button type="primary" icon={<PlusOutlined />} data-jjui-action="p-02.create" onClick={onCreate}>
@@ -202,7 +202,7 @@ export default function CustomerTable({ rows, loading, onCreate, onEdit, onDetai
               onChange={setCurrent}
             />
           </div>
-        </SectionCard>
+        </JuiSectionCard>
       </section>
     </>
   );

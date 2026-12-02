@@ -157,7 +157,7 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("react-antd")
         plan_path = target / ".jjui/page-plan.json"
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
-        plan["pages"][0]["composition"]["required_components"].append("StatusTag")
+        plan["pages"][0]["composition"]["required_components"].append("JuiStatusTag")
         plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -235,7 +235,7 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("react-antd")
         plan_path = target / ".jjui/page-plan.json"
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
-        plan["pages"][1]["composition"]["required_components"].append("MasterDetail")
+        plan["pages"][1]["composition"]["required_components"].append("JuiMasterDetail")
         plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -348,7 +348,7 @@ class JjuiToolsTest(unittest.TestCase):
         self.assertIn("返回列表", result.stderr)
 
     def test_text_back_button_vue_is_rejected(self):
-        # vue 栈同判据：el-button 文字返回按钮即拦；基线 PageHeader 图标按钮（aria-label 在属性内）不误伤
+        # vue 栈同判据：el-button 文字返回按钮即拦；基线 JuiPageHeader 图标按钮（aria-label 在属性内）不误伤
         target = self.init_stack("vue3-element-plus")
         baseline_result = self.run_check(target)
         self.assertNotIn("返回控件只允许图标", baseline_result.stderr)
@@ -758,8 +758,8 @@ class JjuiToolsTest(unittest.TestCase):
         self.patch_page(
             target,
             "src/pages/p-02-customer-list/features/customer-table.tsx",
-            '<SectionCard>\n          <div className="jjui-table-header">',
-            '<SectionCard title="客户清单">\n          <div className="jjui-table-header">',
+            '<JuiSectionCard>\n          <div className="jjui-table-header">',
+            '<JuiSectionCard title="客户清单">\n          <div className="jjui-table-header">',
         )
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -917,11 +917,11 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-01-dashboard/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-01">',
-            '<main data-jjui-page="p-01"><StatusTag label="配置 DB 单源（LLM-002），保存即热加载" tone="info" />'
+            '<main data-jjui-page="p-01"><JuiStatusTag label="配置 DB 单源（LLM-002），保存即热加载" tone="info" />'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("StatusTag 混入说明句", result.stderr)
+        self.assertIn("JuiStatusTag 混入说明句", result.stderr)
 
     def test_settings_table_without_two_wing_is_rejected(self):
         target = self.init_stack("react-antd")
@@ -1062,7 +1062,7 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-03-canvas-editor/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<div className="jjui-canvas__body">',
-            '<div className="jjui-canvas__body"><SectionCard title="实体列表"></SectionCard>'
+            '<div className="jjui-canvas__body"><JuiSectionCard title="实体列表"></JuiSectionCard>'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1111,7 +1111,7 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-04-entity-workbench/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<div className="jjui-ide__body">',
-            '<div className="jjui-ide__body"><SectionCard title="大纲"></SectionCard>'
+            '<div className="jjui-ide__body"><JuiSectionCard title="大纲"></JuiSectionCard>'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1151,7 +1151,7 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-02-customer-list/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-02">',
-            '<main data-jjui-page="p-02"><SectionCard>x</SectionCard><SectionCard>y</SectionCard>'
+            '<main data-jjui-page="p-02"><JuiSectionCard>x</JuiSectionCard><JuiSectionCard>y</JuiSectionCard>'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1169,7 +1169,7 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-02-customer-list/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-02">',
-            '<main data-jjui-page="p-02"><SectionCard>x</SectionCard><SectionCard>y</SectionCard>'
+            '<main data-jjui-page="p-02"><JuiSectionCard>x</JuiSectionCard><JuiSectionCard>y</JuiSectionCard>'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1180,7 +1180,7 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-02-customer-list/index.vue"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-02">',
-            '<main data-jjui-page="p-02"><SectionCard /><SectionCard />'
+            '<main data-jjui-page="p-02"><JuiSectionCard /><JuiSectionCard />'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1191,22 +1191,22 @@ class JjuiToolsTest(unittest.TestCase):
         page = target / "src/pages/p-02-customer-list/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-02">',
-            '<main data-jjui-page="p-02"><StatusTag label={`当前上下文：全局`} tone="info" />'
+            '<main data-jjui-page="p-02"><JuiStatusTag label={`当前上下文：全局`} tone="info" />'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("StatusTag label 须为字面量状态词", result.stderr)
+        self.assertIn("JuiStatusTag label 须为字面量状态词", result.stderr)
 
     def test_status_tag_count_label_is_rejected(self):
         target = self.init_stack("react-antd")
         page = target / "src/pages/p-02-customer-list/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
             '<main data-jjui-page="p-02">',
-            '<main data-jjui-page="p-02"><StatusTag label="共 7 条 · 显示 7 条" tone="neutral" />'
+            '<main data-jjui-page="p-02"><JuiStatusTag label="共 7 条 · 显示 7 条" tone="neutral" />'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("StatusTag label 禁计数说明", result.stderr)
+        self.assertIn("JuiStatusTag label 禁计数说明", result.stderr)
 
     def test_vue_status_tag_ternary_label_is_rejected(self):
         target = self.init_stack("vue3-element-plus")
@@ -1216,7 +1216,7 @@ class JjuiToolsTest(unittest.TestCase):
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("StatusTag label 须为字面量状态词", result.stderr)
+        self.assertIn("JuiStatusTag label 须为字面量状态词", result.stderr)
 
     def test_narrow_column_descriptions_is_rejected(self):
         target = self.init_stack("react-antd")
@@ -1251,13 +1251,13 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("react-antd")
         page = target / "src/pages/p-02-customer-list/index.tsx"
         text = page.read_text(encoding="utf-8").replace(
-            '<PageHeader\n        title="客户列表"',
-            '<PageHeader\n        extra={<Button>链视图</Button>}\n        title="客户列表"'
+            '<JuiPageHeader\n        title="客户列表"',
+            '<JuiPageHeader\n        extra={<Button>链视图</Button>}\n        title="客户列表"'
         )
         page.write_text(text, encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("PageHeader 只承载标题、描述与返回导航", result.stderr)
+        self.assertIn("JuiPageHeader 只承载标题、描述与返回导航", result.stderr)
 
     def test_filter_form_without_inline_is_rejected(self):
         target = self.init_stack("react-antd")
@@ -1388,8 +1388,8 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("react-antd")
         page = target / "src/pages/p-01-dashboard/index.tsx"
         page.write_text(page.read_text(encoding="utf-8").replace(
-            "<SectionCard>",
-            '<SectionCard title="最近客户">'
+            "<JuiSectionCard>",
+            '<JuiSectionCard title="最近客户">'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1399,8 +1399,8 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("vue3-element-plus")
         page = target / "src/pages/p-01-dashboard/index.vue"
         page.write_text(page.read_text(encoding="utf-8").replace(
-            "<SectionCard>",
-            '<SectionCard description="按最近创建时间展示客户样例。">'
+            "<JuiSectionCard>",
+            '<JuiSectionCard description="按最近创建时间展示客户样例。">'
         ), encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
@@ -1509,12 +1509,12 @@ class JjuiToolsTest(unittest.TestCase):
         target = self.init_stack("vue3-element-plus")
         page = target / "src/pages/p-02-customer-list/index.vue"
         text = page.read_text(encoding="utf-8").replace(
-            "<PageHeader", '<PageHeader><template #actions><el-button>链视图</el-button></template>'
+            "<JuiPageHeader", '<JuiPageHeader><template #actions><el-button>链视图</el-button></template>'
         )
         page.write_text(text, encoding="utf-8")
         result = self.run_check(target)
         self.assertEqual(result.returncode, 1)
-        self.assertIn("PageHeader 只承载标题、描述与返回导航", result.stderr)
+        self.assertIn("JuiPageHeader 只承载标题、描述与返回导航", result.stderr)
 
     def test_editor_panel_missing_bottom_reserve_is_rejected(self):
         target = self.init_stack("react-antd")

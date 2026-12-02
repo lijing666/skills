@@ -10,7 +10,7 @@ type PageHeaderProps = {
   onBack?: () => void;
 };
 
-export default function PageHeader({ title, description, onBack }: PageHeaderProps) {
+export default function JuiPageHeader({ title, description, onBack }: PageHeaderProps) {
   return (
     <header className="jjui-page-header">
       <div className="jjui-page-header__titleline">

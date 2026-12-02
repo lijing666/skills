@@ -6,14 +6,14 @@
 
 | recipe | 标准组合 | 注意 |
 |---|---|---|
-| `dashboard` | `PageHeader` + `MetricCard` + `SectionCard` | 指标必须来自固定 Mock 数据 |
-| `list` | `PageHeader` + `Toolbar` + `SectionCard` + `StatusTag` | 不自动发明业务操作 |
-| `detail` | `PageHeader` + `SectionCard` + `StatusTag` | 可用页面或 Drawer，必须登记 `expected_entry` 与 `master_ref`（主从约束见 `composition-layer.md` 详情呈现段） |
-| `form` | `PageHeader` + `SectionCard` + `Toolbar` | 新增/编辑用页面、Modal 或 Drawer 须显式登记 |
-| `settings` | `PageHeader` + `SectionCard` | 不接真实保存逻辑 |
-| `workspace` | `PageHeader` + `SectionCard` + `Toolbar` | 仅在确有需要时使用 |
-| `canvas` | `PageHeader` + 画布主编辑面 + 伴随面板 + 底部状态栏 | 图视图库单点豁免，禁卡片堆叠（见 `composition-layer.md` 编辑器型页面段） |
-| `ide` | `PageHeader` + 大纲树 + Tabs 编辑器 + 伴随面板 + 底部状态栏 | 三栏一体容器，禁卡片堆叠（见 `composition-layer.md` 编辑器型页面段） |
+| `dashboard` | `JuiPageHeader` + `JuiMetricCard` + `JuiSectionCard` | 指标必须来自固定 Mock 数据 |
+| `list` | `JuiPageHeader` + `JuiToolbar` + `JuiSectionCard` + `JuiStatusTag` | 不自动发明业务操作 |
+| `detail` | `JuiPageHeader` + `JuiSectionCard` + `JuiStatusTag` | 可用页面或 Drawer，必须登记 `expected_entry` 与 `master_ref`（主从约束见 `composition-layer.md` 详情呈现段） |
+| `form` | `JuiPageHeader` + `JuiSectionCard` + `JuiToolbar` | 新增/编辑用页面、Modal 或 Drawer 须显式登记 |
+| `settings` | `JuiPageHeader` + `JuiSectionCard` | 不接真实保存逻辑 |
+| `workspace` | `JuiPageHeader` + `JuiSectionCard` + `JuiToolbar` | 仅在确有需要时使用 |
+| `canvas` | `JuiPageHeader` + 画布主编辑面 + 伴随面板 + 底部状态栏 | 图视图库单点豁免，禁卡片堆叠（见 `composition-layer.md` 编辑器型页面段） |
+| `ide` | `JuiPageHeader` + 大纲树 + Tabs 编辑器 + 伴随面板 + 底部状态栏 | 三栏一体容器，禁卡片堆叠（见 `composition-layer.md` 编辑器型页面段） |
 
 ## 页面计划字段
 

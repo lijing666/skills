@@ -3,7 +3,7 @@
     <el-descriptions :column="1" border>
       <el-descriptions-item label="客户 ID">{{ detail?.id }}</el-descriptions-item>
       <el-descriptions-item label="状态">
-        <StatusTag
+        <JuiStatusTag
           :label="statusLabel(detail?.status)"
           :tone="detail?.status === 'active' ? 'success' : 'danger'"
         />
@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import { StatusTag } from "../../../components/admin";
+import { JuiStatusTag } from "../../../components/jui";
 import type { Customer } from "../../../services/customer-service";
 
 // 详情抽屉 Feature：drawer 轻详情（判据正源: references/page-splitting.md；
@@ -23,6 +23,6 @@ import type { Customer } from "../../../services/customer-service";
 const props = defineProps<{ detail: Customer | null }>();
 const emit = defineEmits<{ (e: "close"): void }>();
 
-// StatusTag label 须为字面量状态词或纯函数调用（判据: composition-layer.md 状态段）
+// JuiStatusTag label 须为字面量状态词或纯函数调用（判据: composition-layer.md 状态段）
 const statusLabel = (status?: string) => (status === "active" ? "启用" : "停用");
 </script>

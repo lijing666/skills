@@ -49,11 +49,11 @@ BRIDGE = ".jjui/jjspec/bridge.json"
 ROUTE_REGISTRY = ".jjui/jjspec/routes.json"
 EXCLUDED_PAGES = ".jjui/jjspec/excluded-pages.json"
 STYLE_BASELINE = "src/styles/admin.css"
-COMPONENTS_DIR = "src/components/admin"
+COMPONENTS_DIR = "src/components/jui"
 LAYOUT_DIR = "src/layouts"
 
 RECIPES = {"dashboard", "list", "detail", "form", "settings", "workspace", "canvas", "ide"}
-COMPOSITION_COMPONENTS = {"PageHeader", "SectionCard", "MetricCard", "Toolbar", "StatusTag", "EmptyState", "MasterDetail"}
+COMPOSITION_COMPONENTS = {"JuiPageHeader", "JuiSectionCard", "JuiMetricCard", "JuiToolbar", "JuiStatusTag", "JuiEmptyState", "JuiMasterDetail"}
 # 画布页图视图库单点豁免（判据正源: references/composition-layer.md 画布段 + prototype-contract.md 依赖约束；
 # 库名单源在对应栈参考画布段，此处与栈参考对账）
 GRAPH_DEPS = {"react-antd": "@xyflow/react", "vue3-element-plus": "@vue-flow/core"}
@@ -547,24 +547,24 @@ def validate_root(root: Path) -> list[str]:
                     errors.append(
                         f"说明条混入表单控件行间（「{late[0][:12]}」）——字段级约束走字段辅助行（extra）或 tooltip: {page_id}"
                     )
-        # StatusTag 不承载说明句/拼接/计数（判据正源: references/composition-layer.md 状态段——label 须为字面量状态词）
-        for m in re.finditer(r'<StatusTag\b[^>]*?(?<![:-])label="([^"]*)"', source):
+        # JuiStatusTag 不承载说明句/拼接/计数（判据正源: references/composition-layer.md 状态段——label 须为字面量状态词）
+        for m in re.finditer(r'<JuiStatusTag\b[^>]*?(?<![:-])label="([^"]*)"', source):
             if re.search(r"[，。；：（）]", m.group(1)):
-                errors.append(f"StatusTag 混入说明句（label 只承载状态词，页级全局信息用 Alert 放卡片上方）: {page_id} {m.group(1)[:20]}")
+                errors.append(f"JuiStatusTag 混入说明句（label 只承载状态词，页级全局信息用 Alert 放卡片上方）: {page_id} {m.group(1)[:20]}")
             elif re.search(r"共\s*\d|·", m.group(1)):
-                errors.append(f"StatusTag label 禁计数说明（共 N 条等计数不是状态词，用次要色文字承载）: {page_id} {m.group(1)[:20]}")
+                errors.append(f"JuiStatusTag label 禁计数说明（共 N 条等计数不是状态词，用次要色文字承载）: {page_id} {m.group(1)[:20]}")
         # 非字面量 label：react label={`...`}/label={cond ? "a" : "b"} 拼接说明句绕过标点检查（判据正源: 状态段）
         # 三元判定排除可选链 ?.（statusLabel(detail?.status) 是合法纯函数调用）
-        for m in re.finditer(r'<StatusTag\b[^>]*?(?<![:-])label=\{', source):
+        for m in re.finditer(r'<JuiStatusTag\b[^>]*?(?<![:-])label=\{', source):
             expr = source[m.end():m.end() + 120].split("}")[0].replace("?.", "")
             if "`" in expr or "?" in expr:
-                errors.append(f"StatusTag label 须为字面量状态词（模板串/三元表达式拼接会绕过标点检查，动态状态词经纯变量传入）: {page_id}")
+                errors.append(f"JuiStatusTag label 须为字面量状态词（模板串/三元表达式拼接会绕过标点检查，动态状态词经纯变量传入）: {page_id}")
         # vue :label 绑定表达式含三元同判（静态字符串绑定等价字面量，放行）
-        for m in re.finditer(r'<StatusTag\b[^>]*?:label="([^"]*)"', source):
+        for m in re.finditer(r'<JuiStatusTag\b[^>]*?:label="([^"]*)"', source):
             if "?" in m.group(1).replace("?.", ""):
-                errors.append(f"StatusTag label 须为字面量状态词（绑定表达式三元拼接会绕过标点检查，动态状态词经纯变量/纯函数传入）: {page_id}")
+                errors.append(f"JuiStatusTag label 须为字面量状态词（绑定表达式三元拼接会绕过标点检查，动态状态词经纯变量/纯函数传入）: {page_id}")
             elif re.search(r"[，。；：（）]", m.group(1)):
-                errors.append(f"StatusTag 混入说明句（label 只承载状态词，页级全局信息用 Alert 放卡片上方）: {page_id} {m.group(1)[:20]}")
+                errors.append(f"JuiStatusTag 混入说明句（label 只承载状态词，页级全局信息用 Alert 放卡片上方）: {page_id} {m.group(1)[:20]}")
         composition = page.get("composition")
         if not isinstance(composition, dict):
             errors.append(f"页面缺 composition 契约: {page_id}")
@@ -637,18 +637,18 @@ def validate_root(root: Path) -> list[str]:
             if recipe == "ide" and not re.search(r"<Tabs\b|<el-tabs\b", source):
                 errors.append(f"ide 页编辑器须用 Tabs/el-tabs 分区（消除右栏纵向长滚动）: {page_id}")
             # 嵌入式详情返回控件落位（判据正源: composition-layer.md 编辑器型页面段——
-            # 返回控件落位编辑器面板页头行左端（← 图标，与 PageHeader 同型，不带文字），禁混入 Tabs 标签行）
+            # 返回控件落位编辑器面板页头行左端（← 图标，与 JuiPageHeader 同型，不带文字），禁混入 Tabs 标签行）
             tpos = re.search(r"<Tabs\b|<el-tabs\b", source)
             if tpos and re.search(r"返回", source[tpos.start():tpos.start() + 2000]):
                 errors.append(
-                    f"返回控件禁止混入 Tabs 区（落位编辑器面板页头行左端：← 图标，与 PageHeader 返回导航同型）: {page_id}"
+                    f"返回控件禁止混入 Tabs 区（落位编辑器面板页头行左端：← 图标，与 JuiPageHeader 返回导航同型）: {page_id}"
                 )
             for m in re.finditer(obj_re, source):
                 window = source[max(0, m.start() - 600):m.end() + 600]
                 if not re.search(r"onClick|@click|onNodeClick|onEdgeClick|onSelect|onSelectChange", window):
                     errors.append(f"画布/树对象无交互信号（须可选中驱动编辑器与伴随面板，onClick/@click 等）: {page_id} {m.group(0)}")
-            if "SectionCard" in source or re.search(r"<Card[\s>/]|<el-card[\s>/]", source):
-                errors.append(f"编辑器型页面禁卡片堆叠（图/编辑器不得被 SectionCard/组件库卡片切碎，分区只有主编辑面、伴随面板、状态栏）: {page_id}")
+            if "JuiSectionCard" in source or re.search(r"<Card[\s>/]|<el-card[\s>/]", source):
+                errors.append(f"编辑器型页面禁卡片堆叠（图/编辑器不得被 JuiSectionCard/组件库卡片切碎，分区只有主编辑面、伴随面板、状态栏）: {page_id}")
             if re.search(r'column=\{[2-9]\}|:column="[2-9]"', source):
                 errors.append(f"窄栏禁横排描述列表（Descriptions column≥2 塞控件必然挤压，横向紧凑字段组用 Form 栅格 Row/Col 承载）: {page_id}")
             # 栏内滚动容器禁写死高度（判据正源: composition-layer.md 弹性窄栏段栏内分区滚动——
@@ -668,26 +668,26 @@ def validate_root(root: Path) -> list[str]:
                     errors.append(f"canvas 页缺图视图库依赖（单点豁免库 {graph_dep}，库名单源见对应栈参考画布段）: {page_id}")
         # 区块组织对账（判据正源: references/composition-layer.md 区块组织段——并列兜底有上限，超限须组织形态）
         if recipe not in ("canvas", "ide"):
-            card_count = len(re.findall(r"<SectionCard\b", source))
+            card_count = len(re.findall(r"<JuiSectionCard\b", source))
             if (
                 card_count > 3
-                and not re.search(r"<Tabs\b|<el-tabs\b|<Anchor\b|<el-anchor\b|MasterDetail", source)
+                and not re.search(r"<Tabs\b|<el-tabs\b|<Anchor\b|<el-anchor\b|JuiMasterDetail", source)
             ):
                 errors.append(
-                    f"并列区块超限（{card_count} 张 SectionCard 纵向堆叠，>3 须改用 Tabs 分区/Anchor 锚点导航/MasterDetail 主从或拆详情页）: {page_id}"
+                    f"并列区块超限（{card_count} 张 JuiSectionCard 纵向堆叠，>3 须改用 Tabs 分区/Anchor 锚点导航/JuiMasterDetail 主从或拆详情页）: {page_id}"
                 )
-        # PageHeader 门牌禁操作控件（判据正源: references/composition-layer.md 页面段——
+        # JuiPageHeader 门牌禁操作控件（判据正源: references/composition-layer.md 页面段——
         # 右上角没有操作区，返回经组件 onBack 承载；数据操作按语义归位表格卡头两翼/查询卡/状态栏/详情区）
-        ph_start = source.find("<PageHeader")
+        ph_start = source.find("<JuiPageHeader")
         if ph_start >= 0:
             ph_end_close = source.find("/>", ph_start)
-            ph_end_pair = source.find("</PageHeader>", ph_start)
+            ph_end_pair = source.find("</JuiPageHeader>", ph_start)
             ph_end = min(x for x in (ph_end_close + 2, ph_end_pair) if x > 0)
             if ph_end_pair > 0:
                 ph_end = min(ph_end_close + 2, ph_end_pair + 13)
             fragment = source[ph_start:ph_end]
             if re.search(spec["control_re"], fragment):
-                errors.append(f"PageHeader 只承载标题、描述与返回导航，不放操作控件（数据操作按语义归位表格卡头两翼/查询卡/状态栏/详情区）: {page_id}")
+                errors.append(f"JuiPageHeader 只承载标题、描述与返回导航，不放操作控件（数据操作按语义归位表格卡头两翼/查询卡/状态栏/详情区）: {page_id}")
         # 查询卡布局对账（判据正源: references/composition-layer.md 表格段查询卡布局——label 横排、Form inline 承载）
         if recipe == "list" and re.search(r"filters=\{|#filters", source):
             if not re.search(r'layout="inline"|"inline": true|:inline="true"|:inline\b', source):
@@ -779,13 +779,13 @@ def validate_root(root: Path) -> list[str]:
         # 列表页卡片不起标题（判据正源: references/composition-layer.md 页面段/工具栏段）
         # 单区块页禁卡题卡述（判据正源: references/composition-layer.md 卡片段——区块子标题的价值是区分多区块，
         # 单卡页纯重复层级；canvas/ide 主编辑面容器不属此列。只查静态字面量——title={...} 动态绑定是映射卡特征，跳过）
-        if recipe not in ("canvas", "ide") and len(re.findall(r"<SectionCard\b", source)) == 1:
-            if re.search(r'<SectionCard[^>]*?(?:title="[^"]*"|description="[^"]*")', source):
-                errors.append(f"单区块页卡不起标题与描述（页面语义由 PageHeader 承载，卡描述信息并 PageHeader 描述行，卡内直接放内容）: {page_id}")
+        if recipe not in ("canvas", "ide") and len(re.findall(r"<JuiSectionCard\b", source)) == 1:
+            if re.search(r'<JuiSectionCard[^>]*?(?:title="[^"]*"|description="[^"]*")', source):
+                errors.append(f"单区块页卡不起标题与描述（页面语义由 JuiPageHeader 承载，卡描述信息并 JuiPageHeader 描述行，卡内直接放内容）: {page_id}")
         if recipe == "list":
-            card_titles = re.findall(r'<SectionCard[^>]*?title="([^"]*)"', source)
+            card_titles = re.findall(r'<JuiSectionCard[^>]*?title="([^"]*)"', source)
             if card_titles:
-                errors.append(f"列表页卡片不起标题（页面标题由 PageHeader 承载，卡不重复起名）: {page_id} {card_titles[0]}")
+                errors.append(f"列表页卡片不起标题（页面标题由 JuiPageHeader 承载，卡不重复起名）: {page_id} {card_titles[0]}")
             # 表格卡头两翼结构（判据正源: references/composition-layer.md 页面段——左翼主操作+快捷搜索，右翼配置图标）
             if re.search(spec["table_re"], source) and "jjui-table-header" not in source:
                 errors.append(f"列表页缺表格卡头两翼结构（.jjui-table-header：左翼主操作+快捷搜索，右翼刷新/列设置，禁止在表格上方另起工具条）: {page_id}")
@@ -802,7 +802,7 @@ def validate_root(root: Path) -> list[str]:
         ):
             errors.append(f"表级配置操作（刷新/列设置）漂在表格卡外——须进 .jjui-table-header 右翼，禁止在表格上方另起独立工具条: {page_id}")
         # 卡头禁描述性标题（判据正源: references/composition-layer.md 工具栏段——卡头只承载操作与搜索，
-        # 「XX列表/清单」类描述文字由 PageHeader/区块子标题承载；剥掉按钮后查非按钮文本，任何配方通用）
+        # 「XX列表/清单」类描述文字由 JuiPageHeader/区块子标题承载；剥掉按钮后查非按钮文本，任何配方通用）
         if re.search(spec["table_re"], source) and "jjui-table-header" in source:
             header_frag = table_header_window(source, source.find("jjui-table-header"))
             header_wo_buttons = re.sub(r"<Button\b.*?</Button>|<el-button\b.*?</el-button>", "", header_frag, flags=re.S)
@@ -810,7 +810,7 @@ def validate_root(root: Path) -> list[str]:
             if title_hit:
                 errors.append(
                     f"表格卡头禁描述性标题文字（「{title_hit.group(1)}」）——卡头左翼只放主操作+快捷搜索，"
-                    f"列表语义由 PageHeader 页面标题或多区块页区块子标题承载: {page_id}"
+                    f"列表语义由 JuiPageHeader 页面标题或多区块页区块子标题承载: {page_id}"
                 )
             # 主操作顺序与右翼侵入（判据正源: references/composition-layer.md 工具栏段——左翼顺序固定
             # 主操作在前、快捷搜索在后；主操作进右侧工具栏区域全场景禁止，右翼只放配置图标）
@@ -827,8 +827,8 @@ def validate_root(root: Path) -> list[str]:
                         f"表格卡头右翼禁主操作（主操作进右侧工具栏区域全场景禁止，右翼只放刷新/列设置等配置图标）: {page_id}"
                     )
             # 表格上下禁文字说明（判据正源: references/composition-layer.md 工具栏段——卡头两翼结构的
-            # 表格卡区块内可见文字只允许操作控件文案与分页元数据；说明性文字由 PageHeader 页面描述承载）
-            card_start, card_end = component_block_span(source, source.find("jjui-table-header"), "SectionCard")
+            # 表格卡区块内可见文字只允许操作控件文案与分页元数据；说明性文字由 JuiPageHeader 页面描述承载）
+            card_start, card_end = component_block_span(source, source.find("jjui-table-header"), "JuiSectionCard")
             if card_start >= 0:
                 frag = source[card_start:card_end]
                 # 剥除卡头块（卡头判据见上条）与分页块（分页元数据合法，见「表格」段总数单源条）
@@ -845,7 +845,7 @@ def validate_root(root: Path) -> list[str]:
                 )
                 if desc_hit:
                     errors.append(
-                        f"表格上下禁文字说明（「{desc_hit.group(1).strip()[:16]}」）——说明性文字由 PageHeader 页面描述承载，"
+                        f"表格上下禁文字说明（「{desc_hit.group(1).strip()[:16]}」）——说明性文字由 JuiPageHeader 页面描述承载，"
                         f"表格卡区块内只允许操作控件文案与分页元数据: {page_id}"
                     )
         # 总数单源（判据正源: references/composition-layer.md 表格段总数单源条——总数/记录数文字
@@ -923,7 +923,7 @@ def validate_root(root: Path) -> list[str]:
     table_header_block = re.search(r"\.jjui-table-header\s*\{([^}]*)\}", admin_css_clean)
     if not table_header_block or "justify-content: space-between" not in table_header_block.group(1):
         errors.append("样式基线表格卡头未两翼分布（.jjui-table-header 须 justify-content: space-between）")
-    # 3.6) MasterDetail 门牌字号统一（判据正源: references/composition-layer.md 卡片段——子标题风格统一，同字号）
+    # 3.6) JuiMasterDetail 门牌字号统一（判据正源: references/composition-layer.md 卡片段——子标题风格统一，同字号）
     master_title_block = re.search(r"\.jjui-master__title\s*\{([^}]*)\}", admin_css_clean)
     if not master_title_block or "var(--font-size-section)" not in master_title_block.group(1):
         errors.append("样式基线门牌字号漂移（.jjui-master__title 须与区块标题同字号 var(--font-size-section)）")

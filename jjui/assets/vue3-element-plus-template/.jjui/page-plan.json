@@ -13,9 +13,9 @@
       "composition": {
         "recipe": "dashboard",
         "required_components": [
-          "PageHeader",
-          "MetricCard",
-          "SectionCard"
+          "JuiPageHeader",
+          "JuiMetricCard",
+          "JuiSectionCard"
         ]
       },
       "regions": [
@@ -77,10 +77,10 @@
       "composition": {
         "recipe": "list",
         "required_components": [
-          "PageHeader",
-          "Toolbar",
-          "SectionCard",
-          "StatusTag"
+          "JuiPageHeader",
+          "JuiToolbar",
+          "JuiSectionCard",
+          "JuiStatusTag"
         ]
       },
       "regions": [
@@ -236,8 +236,8 @@
       "composition": {
         "recipe": "canvas",
         "required_components": [
-          "PageHeader",
-          "StatusTag"
+          "JuiPageHeader",
+          "JuiStatusTag"
         ]
       },
       "regions": [
@@ -374,8 +374,8 @@
       "composition": {
         "recipe": "ide",
         "required_components": [
-          "PageHeader",
-          "StatusTag"
+          "JuiPageHeader",
+          "JuiStatusTag"
         ]
       },
       "regions": [
