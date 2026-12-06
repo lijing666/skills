@@ -8,7 +8,8 @@
 ---
 id: ADR-0021
 title: Token 刷新不使用后台任务
-status: proposed | accepted | superseded(→ADR-00xx)
+status: proposed | accepted | superseded(→ADR-00xx) | superseded-partial(被取代决策点 → ADR-00xx，其余仍现行)
+supersedes: <可选机读锚：本 ADR 取代的既有 ADR 编号清单，如 [ADR-0017, ADR-0022]；无取代关系省略此行>
 date: YYYY-MM-DD
 source: <来源：哪次方案评审/哪个 Spec/HLD>
 ---
@@ -36,3 +37,9 @@ source: <来源：哪次方案评审/哪个 Spec/HLD>
 3. **两个"必然误解"信号**：新人（和 AI）看不懂为什么这样写 / 两个相似实现行为不同——都该有 ADR
 4. ADR 与 AGENTS.md 分工：**原因进 ADR，红线进 R 规则，契约进类型**
 5. 技术选型类决策可并入 ADR 或单列（打分表 + 投降条件"什么时候重新评估"）
+6. **正文不可变**：accepted 后禁止修改正文——ADR 是决策时点的历史记录，不是活文档。代码重构后旧 ADR "显得错" = 世界变了（约束消失/方案被替换），不是当初决策错了，处置动作是**叠加取代链**：新 ADR 记录新决策 + 旧 ADR status 置 `superseded(→新编号)`；被现实证伪同理，新 ADR 须写明证伪依据。改/删旧 ADR = 抹掉"当初为什么不走这条路"，AI 读不到会把刻意设计当坏味道优化掉
+7. **新 ADR 落笔判据**：落笔前对读同域 accepted ADR；存在取代关系 → frontmatter 记 `supersedes:` 清单 + 旧 ADR status 回置，**指针双向闭合**。取代声明发生在落笔时，不是归档时补写——归档只对账闭合（判据见 prd-constitution.md 第八节归档四步 ③ c)。取代分两档按影响面回置旧 ADR status：**整篇取代** → `superseded(→新编号)`；**决策点级部分取代**（§/D#/决策 N 被退役、其余仍现行）→ `superseded-partial(被取代决策点 → 新编号，其余仍现行)`——禁止用整篇取代档错杀仍现行的决策点，也禁止只写修订记录不动 status（status 是机读索引，不回置 = 退役决策点仍被当现行约束执行，实战教训：ADR-0041 部分取代 ADR-0017/0010/0022 后三份旧 ADR status 均未回置，退役决策点在读取面全数漏网）
+8. **读取面**：实现约束只取 `accepted` 与 `superseded-partial` 的未取代部分；`superseded` 是历史证据（防走回头路 + 备选方案为什么没选），**不作实现约束**；`superseded-partial` 的被取代决策点清单以取代 ADR 的声明为准——规则先行读 `docs/adr/` 时按 status 过滤，防"把已退役决策当现行约束执行"制造矛盾
+9. **矛盾处置（停泊升级）**：实现/重构中发现 ADR 与代码现实矛盾 = 决策层矛盾 → 异常停泊升级人决策（判据正源 = taskcard-template.md 拆卡规则 5），**禁止机械遵从旧 ADR 把对的代码改坏，禁止静默忽略漂移**；处置产物 = supersede 链（新 ADR + 旧状态回置）
+10. **复判触发**：① 方案三查读相关域 ADR（三查的输入）；② 实现/重构 diff 触碰「见 ADR-xxxx」注释锚 → 该卡执行进度登记 ADR 复核结论行（格式：`ADR-xxxx → 仍适用 / 已取代(新ADR-xxxx)`）——锚在 diff 里机械可见，把"想起复判"变成"看见即登记"；③ ⑨ 回流教训归因涉及决策层 → 落 ADR
+11. **执法边界（显式声明）**：supersede 指针闭合性由归档时一行 grep 自查兜底（prd-constitution.md 第八节 ③ c)，无独立执法脚本——ADR 频次低，脚本维护成本不划算；ADR 矛盾是语义层问题机械查不了；三层全穿透（落笔不对读 / 卡内不登记 / 归档不对账）的残余风险归抽审，如实降级不假装执法
