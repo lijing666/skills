@@ -8,7 +8,7 @@
 #                         不带值 = 全部页须 digest: quantified；带 p-<序号> = 仅校验指定页
 #   --require-final       定稿清零门禁（规范置「可用」与绑定入口前置，宪法第九节第 11 条）：
 #                         「人工补录」按挂起态拦截——assets.md 与 README 不得残留，须消解为 已导出/豁免
-#   （开关可并用；均不带时行为与旧版完全兼容）
+#   （开关可并用；均不带时行为与旧版兼容，唯 3d 倍数档位为新增常启校验——设计稿路线含 PNG 的存量包须补目标端登记与档位）
 # 校验（任一失败即退出 1 并逐条列明；全部通过输出 UI-PACK PASS）：
 #   1. README.md 存在，且含「## 资产类别登记」节
 #   2. 资产类别登记表 15 类封闭齐全：颜色/字号/字重/行高/字体族/间距/圆角/边框/阴影/透明度/渐变/布局/动效/图标/位图素材
@@ -21,6 +21,10 @@
 #       source-manifest.json 存在且结构合法——figma: source_type/file_key/generated_at/normalization/
 #       overall_hash/pages[{page,node_id,content_hash}]（内容指纹——工具无关，桥 dump 哈希即可产，
 #       不依赖 Figma REST API 元数据）；html: files[{path,hash}]（生命周期条款：真源演进对账锚）
+#   3d. PNG 位图资产倍数档位（设计稿路线专属，assets/ 含 PNG 时触发；guide 步 3「PNG 位图资产倍数档位」正源）：
+#       README 须登记目标端（值域封闭 web/miniprogram）；档位集按端封闭——web={1x,2x}（1x=基名文件）、
+#       miniprogram={2x,3x}（禁 1x）；实得档位集 ≠ 端口径集即拦（缺档多档同罪），按基名分组校验；
+#       路线判定与 6i/6j 同语义（figma 强制 / html·未知不生效——HTML 路线位图按原型原样复制）
 #   4. icons/icons.json 存在且为合法 JSON（HTML 与设计稿路线均必须产出）
 #   5. pages/p-<两位序号>-<短名>.md 存在：编号自 01 连续、无重号；短名须英文 kebab-case 且为页面语义英文概括
 #      （惰性短名拦截：容器词+序号 frame-N/page-N/view-N、p- 编号段转抄、纯数字均不构成短名，宪法第九节第 10 条）；
@@ -49,7 +53,8 @@
 #       机械比对量化表出处字段 ↔ 源节点 characterStyleOverrides/isMask 实况，不一致即拦——
 #       抽验从人工找差异变字段 diff（dump = 调用方经 Figma REST GET /v1/files/:key/nodes 产出，采样范围由 dump 定义）
 #   7. 引用不出清单（宪法第九节第 9 条）：pages/ 中引用的 icons/*.svg 与 assets/*.png、
-#      icons.json 的 svg 字段指向，文件必须实际存在
+#      icons.json 的 svg 字段指向，文件必须实际存在（assets PNG 引用按基名档位变体放行——
+#      任一 @<n>x 实体在盘即通过；档位齐配性归 3d）
 #   8. 字体文件联动（guide 语义归并步「字体处置拆分」）：tokens 含非系统字体族名（品牌字体）时，
 #      assets/assets.md 必须有字体文件条目（登记态 已导出/人工补录；--require-final 下人工补录即拦）——
 #      禁止以 token 化登记掩盖文件缺失
@@ -220,6 +225,57 @@ PYEOF
   fi
 fi
 
+# ── 3d) PNG 位图资产倍数档位（guide 步 3 素材处置「PNG 位图资产倍数档位」正源；设计稿路线专属）──
+# 路线判定与 6i/6j 同语义：manifest source_type 或页面 source_anchor 判 figma → 强制；html / 未知 → 不生效
+# （HTML 路线位图按原型原样复制，无倍数导出语义）；无 PNG 资产的包零动作（向后兼容存量最小包）
+_pd_route=""
+_pd_mst="$(python3 -c "import json,os,sys;p=os.path.join(sys.argv[1],'source-manifest.json');print(json.load(open(p,encoding='utf-8')).get('source_type','')) if os.path.exists(p) else print('')" "${DIR}" 2>/dev/null || true)"
+case "${_pd_mst}" in
+  figma) _pd_route=figma ;;
+  html) _pd_route=html ;;
+esac
+if [ -z "${_pd_route}" ]; then
+  if grep -qE '^source_anchor:.*figma' "${DIR}"/pages/p-*.md 2>/dev/null; then
+    _pd_route=figma
+  elif grep -qE '^source_anchor:.*html' "${DIR}"/pages/p-*.md 2>/dev/null; then
+    _pd_route=html
+  fi
+fi
+if [ "${_pd_route}" = "figma" ] && [ -n "$(find "${DIR}/assets" -maxdepth 1 -type f -name '*.png' -print -quit 2>/dev/null)" ]; then
+  _pd_end="$(grep -oE '目标端(：|:)[[:space:]]*[A-Za-z-]+' "${DIR}/README.md" 2>/dev/null | head -1 | grep -oE '[A-Za-z-]+$' || true)"
+  if [ -z "${_pd_end}" ]; then
+    fail "assets/ 含 PNG 位图资产但 README 未登记目标端（PNG 倍数档位判档依据，值域 web/miniprogram——guide 步 3「PNG 位图资产倍数档位」口径）"
+  elif [ "${_pd_end}" != "web" ] && [ "${_pd_end}" != "miniprogram" ]; then
+    fail "README 目标端登记非法: ${_pd_end}（值域封闭 web/miniprogram；其他端停靠用户拍板后扩口径，禁止按名称自行推定）"
+  else
+    _pd_bad="$(python3 - "${DIR}" "${_pd_end}" <<'PYEOF'
+import os, re, sys
+from collections import defaultdict
+
+d, end = sys.argv[1], sys.argv[2]
+SPEC = {'web': (1, 2), 'miniprogram': (2, 3)}
+bases = defaultdict(set)
+for fn in os.listdir(os.path.join(d, 'assets')):
+    m = re.fullmatch(r'(.+?)(?:@([0-9]+)x)?\.png', fn)
+    if m:
+        bases[m.group(1)].add(int(m.group(2)) if m.group(2) else 1)
+
+def fmt(ns):
+    return '、'.join(('@%dx' % n) if n > 1 else '1x(基名)' for n in ns)
+
+bad = []
+for base in sorted(bases):
+    got, want = sorted(bases[base]), list(SPEC[end])
+    if got != want:
+        bad.append('%s.png 实得[%s] 须[%s]' % (base, fmt(got), fmt(want)))
+print('; '.join(bad))
+PYEOF
+)"
+    [ -z "${_pd_bad}" ] || fail "PNG 倍数档位违规（缺档与多档同罪——逐档显式请求导出，禁止只跟节点 exportSettings 走，guide 步 3「PNG 位图资产倍数档位」）: ${_pd_bad}"
+  fi
+fi
+unset _pd_route _pd_mst _pd_end _pd_bad
+
 # ── 9a) 定稿清零门禁：assets.md 人工补录挂起条目（宪法第九节第 11 条）──
 # 独立于类别登记的处置值检查——字体族等登记 token化 而素材挂在孤立 assets.md 时同样必须清零，防登记口径掩盖挂起
 if [ -n "${REQUIRE_FINAL}" ] && [ -f "${DIR}/assets/assets.md" ]; then
@@ -281,7 +337,7 @@ for p in "${pages[@]}"; do
       if [ "${digest}" = "quantified" ] && grep -q '^## 节点样式量化表' "${p}"; then
         field_problems=""
         if ! field_problems="$(python3 - "$p" "$DIR" <<'PYEOF'
-import re, sys, os, json
+import re, sys, os, json, glob
 
 path, pack = sys.argv[1], sys.argv[2]
 base = os.path.basename(path)
@@ -331,6 +387,16 @@ if os.path.exists(ij):
         icon_names = {i.get('name', '') for i in json.load(open(ij, encoding='utf-8')).get('icons', [])}
     except Exception:
         pass
+
+def asset_ref_exists(pack, v):
+    # assets PNG 引用按基名档位变体放行（任一 @<n>x 实体在盘即通过；档位齐配性归 3d 校验）
+    p = os.path.join(pack, v)
+    if os.path.exists(p):
+        return True
+    if not v.endswith('.png'):
+        return os.path.exists(p + '.png')
+    stem = re.sub(r'@\d+x$', '', p[:-4])
+    return bool(glob.glob(stem + '@[0-9]x.png') or glob.glob(stem + '@[0-9][0-9]x.png'))
 
 def row_type(row):
     parts = []
@@ -385,7 +451,7 @@ for n, row in enumerate(data, start=2):
         elif not (v == '代码复刻' or v.startswith('豁免') or v.startswith('人工补录')
                   or re.match(r'^(assets|icons)/[A-Za-z0-9._-]+$', v)):
             problems.append(base + ' 6e 量化表第' + str(n) + '行 素材列值非法: ' + v + '（值域: assets/<文件>/icons/<icon-xxx>/代码复刻/豁免/人工补录）')
-        elif v.startswith('assets/') and not (os.path.exists(os.path.join(pack, v)) or os.path.exists(os.path.join(pack, v + '.png'))):
+        elif v.startswith('assets/') and not asset_ref_exists(pack, v):
             problems.append(base + ' 6e 量化表第' + str(n) + '行 素材引用文件不存在: ' + v)
         elif v.startswith('icons/'):
             stem = os.path.basename(v)
@@ -554,8 +620,19 @@ fi
 # ── 7) 引用不出清单：pages/ 引用的 icons/*.svg、assets/*.png 与 icons.json 的 svg 字段必须实际存在 ──
 missing=""
 for ref in $(grep -ohE '(icons|assets)/[A-Za-z0-9._-]+\.(svg|png)' "${DIR}"/pages/*.md 2>/dev/null | sort -u); do
-  [ -f "${DIR}/${ref}" ] || missing="${missing} ${ref}"
+  [ -f "${DIR}/${ref}" ] && continue
+  # assets PNG 引用按基名档位变体放行（任一 @<n>x 实体在盘即通过；档位齐配性归 3d 校验）
+  case "${ref}" in
+    assets/*.png)
+      _stem="${ref%.png}"; _stem="${_stem%@*}"
+      if [ -f "${DIR}/${_stem}.png" ] || compgen -G "${DIR}/${_stem}@[0-9]x.png" >/dev/null || compgen -G "${DIR}/${_stem}@[0-9][0-9]x.png" >/dev/null; then
+        continue
+      fi
+      ;;
+  esac
+  missing="${missing} ${ref}"
 done
+unset _stem
 [ -z "${missing}" ] || fail "pages/ 引用素材缺失（引用不出清单）:${missing}"
 if [ -f "${DIR}/icons/icons.json" ]; then
   m2="$(python3 -c "

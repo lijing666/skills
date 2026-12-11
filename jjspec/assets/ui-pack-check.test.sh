@@ -75,6 +75,7 @@ mk_pack() { # mk_pack <目标目录> —— 构造最小合规包
 ---
 title: 测试规范
 type: ui-spec
+目标端：web
 ---
 # 测试规范
 ## 页面索引
@@ -334,6 +335,7 @@ mk_quant_page() { # mk_quant_page <目录> —— 构造带矢量/文本行、�
   sed 's/^| 位图素材 | 无 | 原型无位图 |/| 位图素材 | assets | 1 张插画 |/' "${d}/README.md" > "${d}/rm.tmp" && mv "${d}/rm.tmp" "${d}/README.md"
   mkdir -p "${d}/assets"
   printf 'x' > "${d}/assets/hero.png"
+  printf 'x' > "${d}/assets/hero@2x.png"
   printf '{"icons":[{"name":"icon-001","svg":"icon-001.svg"}]}' > "${d}/icons/icons.json"
   printf 'x' > "${d}/icons/icon-001.svg"
   printf '# 素材清单\n| 文件 | 类别 | 来源锚点 | 用途页面 | 处置 |\n|---|---|---|---|---|\n| hero.png | 插画 | figma 9:9 | p-01 | 已导出 |\n' > "${d}/assets/assets.md"
@@ -503,9 +505,84 @@ mk_pack "${WORK}/c42"
 sed 's/^| 位图素材 | 无 | 原型无位图 |/| 位图素材 | assets | 2 张图 |/' "${WORK}/c42/README.md" > "${WORK}/c42/rm.tmp" && mv "${WORK}/c42/rm.tmp" "${WORK}/c42/README.md"
 mkdir -p "${WORK}/c42/assets"
 printf 'x' > "${WORK}/c42/assets/bg.png"
+printf 'x' > "${WORK}/c42/assets/bg@2x.png"
 printf 'x' > "${WORK}/c42/assets/icon-set.png"
+printf 'x' > "${WORK}/c42/assets/icon-set@2x.png"
 printf '# 素材清单\n| 文件 | 类别 | 来源锚点 | 用途页面 | 处置 |\n|---|---|---|---|---|\n| bg.png | 背景 | figma 1:2 | p-01、p-02 | 已导出 |\n| icon-set.png | 装饰 | figma 1:3 | 通用 | 已导出 |\n| — | 字体-X | 设计稿字体引用 | 通用 | 人工补录 |\n| — | 展板物料 | 画布外 | 效果图 | 豁免 |\n' > "${WORK}/c42/assets/assets.md"
 expect "3b：p-xx/通用/豁免/人工补录放行" 0 "UI-PACK PASS" "${WORK}/c42"
+
+# ── 3d PNG 位图资产倍数档位（guide 步 3 素材处置「PNG 位图资产倍数档位」，设计稿路线常启校验）──
+
+mk_png_pack() { # mk_png_pack <目录> <目标端> —— 位图素材=assets + 素材清单就绪（PNG 档位文件由场景自行落盘）
+  local d="$1" end="$2"
+  mk_pack "${d}"
+  sed -e 's/^| 位图素材 | 无 | 原型无位图 |/| 位图素材 | assets | 1 张插画 |/' \
+      -e "s/^目标端：web$/目标端：${end}/" "${d}/README.md" > "${d}/rm.tmp" && mv "${d}/rm.tmp" "${d}/README.md"
+  mkdir -p "${d}/assets"
+  printf '# 素材清单\n| 文件 | 类别 | 来源锚点 | 用途页面 | 处置 |\n|---|---|---|---|---|\n| hero.png | 插画 | figma 9:9 | p-01 | 已导出 |\n' > "${d}/assets/assets.md"
+}
+
+# 场景3d-a：web 1x(基名)+2x 齐配 → 放行
+mk_png_pack "${WORK}/c60" web
+printf 'x' > "${WORK}/c60/assets/hero.png"
+printf 'x' > "${WORK}/c60/assets/hero@2x.png"
+expect "3d：web 1x+2x 齐配放行" 0 "UI-PACK PASS" "${WORK}/c60"
+
+# 场景3d-b：miniprogram @2x+@3x 齐配（无基名 1x）→ 放行
+mk_png_pack "${WORK}/c61" miniprogram
+printf 'x' > "${WORK}/c61/assets/hero@2x.png"
+printf 'x' > "${WORK}/c61/assets/hero@3x.png"
+expect "3d：miniprogram 2x+3x 齐配放行" 0 "UI-PACK PASS" "${WORK}/c61"
+
+# 场景3d-c：miniprogram 缺 @3x → 拦截（缺档同罪）
+mk_png_pack "${WORK}/c62" miniprogram
+printf 'x' > "${WORK}/c62/assets/hero@2x.png"
+expect "3d：miniprogram 缺 @3x 拦截" 1 "PNG 倍数档位违规" "${WORK}/c62"
+
+# 场景3d-d：miniprogram 多导 1x（@2x+@3x 之外多基名文件）→ 拦截（多档同罪）
+mk_png_pack "${WORK}/c63" miniprogram
+printf 'x' > "${WORK}/c63/assets/hero.png"
+printf 'x' > "${WORK}/c63/assets/hero@2x.png"
+printf 'x' > "${WORK}/c63/assets/hero@3x.png"
+expect "3d：miniprogram 多导 1x 拦截" 1 "PNG 倍数档位违规" "${WORK}/c63"
+
+# 场景3d-e：web 缺 @2x → 拦截
+mk_png_pack "${WORK}/c64" web
+printf 'x' > "${WORK}/c64/assets/hero.png"
+expect "3d：web 缺 @2x 拦截" 1 "PNG 倍数档位违规" "${WORK}/c64"
+
+# 场景3d-f：assets 含 PNG 但 README 未登记目标端 → 拦截
+mk_png_pack "${WORK}/c65" web
+printf 'x' > "${WORK}/c65/assets/hero.png"
+printf 'x' > "${WORK}/c65/assets/hero@2x.png"
+grep -v '^目标端：web$' "${WORK}/c65/README.md" > "${WORK}/c65/rm.tmp" && mv "${WORK}/c65/rm.tmp" "${WORK}/c65/README.md"
+expect "3d：缺目标端登记拦截" 1 "未登记目标端" "${WORK}/c65"
+
+# 场景3d-g：目标端枚举外值 → 拦截（其他端须用户拍板扩口径，禁止按名称自行推定）
+mk_png_pack "${WORK}/c66" web
+printf 'x' > "${WORK}/c66/assets/hero.png"
+printf 'x' > "${WORK}/c66/assets/hero@2x.png"
+sed 's/^目标端：web$/目标端：ios/' "${WORK}/c66/README.md" > "${WORK}/c66/rm.tmp" && mv "${WORK}/c66/rm.tmp" "${WORK}/c66/README.md"
+expect "3d：目标端枚举外值拦截" 1 "目标端登记非法" "${WORK}/c66"
+
+# 场景3d-h：无 PNG 资产 + 无目标端登记 → 放行（触发条件收窄回归锚：无位图包零动作）
+mk_pack "${WORK}/c67"
+grep -v '^目标端：web$' "${WORK}/c67/README.md" > "${WORK}/c67/rm.tmp" && mv "${WORK}/c67/rm.tmp" "${WORK}/c67/README.md"
+expect "3d：无 PNG 资产包不触发放行" 0 "UI-PACK PASS" "${WORK}/c67"
+
+# 场景3d-i：HTML 路线不触发（manifest source_type=html，位图按原型原样复制）→ 放行
+mk_png_pack "${WORK}/c68" web
+printf 'x' > "${WORK}/c68/assets/hero.png"
+printf '{"source_type":"html","files":[{"path":"prototype/p-01.html","hash":"x"}]}' > "${WORK}/c68/source-manifest.json"
+expect "3d：HTML 路线不触发放行" 0 "UI-PACK PASS" "${WORK}/c68"
+
+# 场景3d-j：基名引用 + 仅档位实体在盘（检查 7 / 6e 变体放行，miniprogram quantified 页）→ 放行
+mk_quant_page "${WORK}/c69"
+rm "${WORK}/c69/assets/hero.png" "${WORK}/c69/assets/hero@2x.png"
+printf 'x' > "${WORK}/c69/assets/hero@2x.png"
+printf 'x' > "${WORK}/c69/assets/hero@3x.png"
+sed 's/^目标端：web$/目标端：miniprogram/' "${WORK}/c69/README.md" > "${WORK}/c69/rm.tmp" && mv "${WORK}/c69/rm.tmp" "${WORK}/c69/README.md"
+expect "3d：量化表基名引用档位实体在盘放行" 0 "UI-PACK PASS" "${WORK}/c69" --require-digest p-01
 
 # ── 真源指纹清单（3c，生命周期条款）──
 # 场景51：--require-final 且缺 source-manifest.json → 拦截（真源指纹是置「可用」前置）
