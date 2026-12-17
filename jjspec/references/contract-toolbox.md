@@ -29,6 +29,7 @@
 
 ### Java
 - **务实阶梯**：① ArchUnit（测试期）→ ② Checkstyle ImportControl（lint 期，需更早拦截时叠加）→ ③ Maven Enforcer（构建期兜底）；✗ JPMS 仅做库且明确要封闭边界时考虑
+- 示例物料：`assets/ci-snippets/java-archunit.java`——域分包（package-by-feature）布局的域切片隔离 + 域内分层方向 + `.because()` 带 ADR 引用
 - 领域建模：sealed interface（Java 17+）模拟可辨识联合；状态机显式声明
 
 ### JS/TS

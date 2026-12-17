@@ -45,7 +45,7 @@ PRD 是新需求的第一停靠点（人与 AI 都能读的桥梁：PRD 错，�
 | 步骤 | 动作 | 加载的参考 |
 |---|---|---|
 | ① 架构预检 | 影响面扫描 + 上下文供给检查（高风险区规则/ADR 是否齐）+ 一问：本次为「新建 / 改造 / 修复」哪类？（纯文档迁移/搬家——存量文档重组、格式转换——三分类不适用，过程中禁止语义变更：有语义变更即非迁移，回归三分类；分类结论及依据记入变更续接区「分类」行；适用边界：仅改造类触发行为对照验收，新建/修复不适用）改造且某行为同时满足「存在可对照的现成实现 + 目标要求行为与其平移/等价（非借思路重新设计）+ 现成契约文件无法直接覆盖」→ 该行为验收走行为对照；登记格式、逐行为粒度、排除项见 gates.md 行为对照验收节 | onboarding 已有则跳过 |
-| ② 规则先行 | 文档限定任务只记录缺口；获开工授权且需求明确后、编码前，补齐适用 AGENTS.md 规则与 ADR（风险区改动仍遵守批准要求） | assets/AGENTS.md.template, adr-template |
+| ② 规则先行 | 文档限定任务只记录缺口；获开工授权且需求明确后、编码前，补齐适用 AGENTS.md 规则与 ADR（风险区改动仍遵守批准要求） | assets/AGENTS.md.template, adr-template, 领域规则库（新项目后端模块摘入，消费契约见索引行） |
 | ③ PRD 打磨环 + 模式判定 | 需求与用户往复打磨（EARS 句式、非目标、失败场景），落 `changes/<需求ID>/prd.md`；每轮收尾轮末对账，收尾跑定稿前四查（宪法第八节）；按触线清单判定直通/走门 | prd-constitution.md, prd-template.md |
 | ④ 拆 Spec | 由定稿 PRD 逐卡拆 Spec：验收标准（GWT 可测）+ 非目标 + 边界约束 | spec-template.md |
 | ⑤ 方案起草 + 停靠门 | AI 起草 HLD；架构知识协助按 hld-template.md 用途块的"架构知识协助路由"执行（该块是唯一正源，不在此复述）；走门模式停在方案三查（查边界/查方向/查遗漏）等用户批准；打回意见与隐性约定当天回流 | hld-template.md 的三查节 |
@@ -91,6 +91,8 @@ PRD 是新需求的第一停靠点（人与 AI 都能读的桥梁：PRD 错，�
 | `references/adr-template.md` | 步骤 ②⑤⑨ 需要记录决策时 |
 | `references/antipatterns.md` | 体检、评审、拆卡时对照打勾 |
 | `references/contract-toolbox.md` | 步骤 ② 选执法工具、写架构约束时 |
+| `references/java-backend-discipline.md` | Java 后端（Spring Boot）模块：新项目②规则先行落为模块级 AGENTS.md、场景 A 体检查摘入缺口（消费契约见库头）；已有项目未接入不消费（不落盘不直读，保持原行为） |
+| `references/python-backend-discipline.md` | Python 后端（FastAPI）模块：同上消费契约（落点 = 模块级 AGENTS.md） |
 | `references/gates.md` | 步骤 ⑦⑧ |
 | `references/onboarding-checklist.md` | 场景 A |
 | `references/feedback-loop.md` | 步骤 ⑨ 及每次 AI 出错后 |
